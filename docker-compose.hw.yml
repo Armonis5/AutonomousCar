@@ -1,0 +1,39 @@
+name: rc-car
+
+services:
+  hw:
+    image: rc-car:hw
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: hw
+      args:
+        HOST_UID: ${HOST_UID:-1000}
+        HOST_GID: ${HOST_GID:-1000}
+    container_name: rc-car-hw
+    network_mode: host
+    ipc: host
+    restart: unless-stopped
+    working_dir: /ws
+    # Placeholder until you have a launch file, e.g.:
+    #   command: ["ros2", "launch", "rc_car_bringup", "hw.launch.py"]
+    command: ["sleep", "infinity"]
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
+      ROS_AUTOMATIC_DISCOVERY_RANGE: SUBNET
+    volumes:
+      - ./ws:/ws
+    # Numeric group IDs of the *host* groups that own the device nodes.
+    group_add:
+      - "${DIALOUT_GID:-20}"
+      - "${VIDEO_GID:-44}"
+      - "${I2C_GID:-998}"
+    # A container fails to start if a listed device is missing; uncomment
+    # the ones you have.
+    # devices:
+    #   - /dev/ttyACM0:/dev/ttyACM0     # microcontroller: odometry, PWM, failsafe
+    #   - /dev/ttyUSB0:/dev/ttyUSB0     # LiDAR
+    #   - /dev/i2c-1:/dev/i2c-1         # IMU (if wired to the Pi)
+    #   - /dev/video0:/dev/video0       # camera
+    # privileged: true                  # quick prototyping alternative

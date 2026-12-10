@@ -1,0 +1,5 @@
+.git
+.env
+ws/build
+ws/install
+ws/log

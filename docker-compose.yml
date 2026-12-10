@@ -1,0 +1,40 @@
+name: rc-car
+
+x-ros-env: &ros-env
+  ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
+  RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
+
+services:
+  sim:
+    image: rc-car:sim
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: sim
+      args:
+        HOST_UID: ${HOST_UID:-1000}
+        HOST_GID: ${HOST_GID:-1000}
+        WITH_NAV: ${WITH_NAV:-false}
+    container_name: rc-car-sim
+    network_mode: host
+    ipc: host
+    stdin_open: true
+    tty: true
+    working_dir: /ws
+    command: ["sleep", "infinity"]
+    environment:
+      <<: *ros-env
+      # Keep simulated nodes invisible to the real car if both are on your LAN.
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      DISPLAY: ${DISPLAY:-:0}
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - ${WS_DIR:-./ws}:/ws
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    devices:
+      # GPU access for Intel/AMD (and NVIDIA GL with the override file).
+      # Remove this block if you have no /dev/dri.
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${VIDEO_GID:-44}"
+      - "${RENDER_GID:-109}"
